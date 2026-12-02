@@ -141,7 +141,7 @@ function resizeNoteEditor(element: HTMLTextAreaElement) {
   element.style.height = `${element.scrollHeight}px`;
 }
 
-export function NotesApp() {
+export function NotesApp({ userEmail = null }: { userEmail?: string | null }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const [horizontalTabs, setHorizontalTabs] = useState(false);
@@ -162,7 +162,7 @@ export function NotesApp() {
   const [reorderSaving, setReorderSaving] = useState(false);
   const dragSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
   const [activeFeed, setActiveFeed] = useState<NoteFeed>("all");
-  const [uncompletedOnly, setUncompletedOnly] = useState(false);
+  const [uncompletedOnly, setUncompletedOnly] = useState(true);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 961px)");
     const update = () => setHorizontalTabs(media.matches);
@@ -1237,6 +1237,7 @@ export function NotesApp() {
             </Popover.Trigger>
             <Popover.Portal>
               <Popover.Content className="profile-popover" align="end" sideOffset={8} collisionPadding={16} aria-label="Profile menu">
+                {userEmail ? <p className="profile-menu-email"><span className="sr-only">Signed in as </span>{userEmail}</p> : null}
                 <button type="button" className="profile-menu-item" aria-expanded={calendarOpen} aria-controls="profile-calendar" onClick={() => setCalendarOpen((open) => !open)}>
                   <CalendarDays size={17} strokeWidth={1.8} aria-hidden="true" />
                   <span>Calendar</span>

@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Image from "next/image";
-import { SignInHeroCard } from "@/components/sign-in-hero-card";
+import { AuthLayout } from "@/components/auth-layout";
+import { AuthSubmitButton } from "@/components/auth-submit-button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
@@ -78,58 +78,57 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="sign-in-layout">
-      <SignInHeroCard />
-      <section className="sign-in-auth">
-        <Image className="sign-in-logo" src="/later-logo.svg" alt="Later" width={112} height={39} priority />
-        <p className="sign-in-explainer">
-          Set a new password for your account.
-        </p>
-        {checking ? (
-          <p className="sign-in-message">Checking recovery session…</p>
-        ) : canReset ? (
-          <form onSubmit={handleSubmit} className="sign-in-form">
-            <label className="sign-in-field">
-              <span className="sr-only">New password</span>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="new password"
-                minLength={6}
-                required
-                className="sign-in-input"
-              />
-            </label>
-            <label className="sign-in-field">
-              <span className="sr-only">Confirm password</span>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="confirm password"
-                minLength={6}
-                required
-                className="sign-in-input"
-              />
-            </label>
-            <button type="submit" className="btn primary sign-in-submit-btn" disabled={loading}>
-              {loading ? "Saving..." : "Update password"}
-            </button>
-          </form>
-        ) : (
-          <div className="sign-in-form-wrap">
-            <p className="sign-in-message sign-in-message--error">
-              Recovery session not found. Open the reset link from your email again.
-            </p>
-            <a className="sign-in-forgot-btn" href="/auth/sign-in">
-              Back to sign in
-            </a>
-          </div>
-        )}
-        {status ? <p className="sign-in-message sign-in-message--success">{status}</p> : null}
-        {error ? <p className="sign-in-message sign-in-message--error">{error}</p> : null}
-      </section>
-    </main>
+    <AuthLayout>
+      <header className="sign-in-heading-group">
+        <h1 id="sign-in-heading" className="sign-in-heading">SET A NEW PASSWORD</h1>
+        <p className="sign-in-explainer">Set a new password for your account.</p>
+      </header>
+      {checking ? (
+        <p className="sign-in-message">Checking recovery session…</p>
+      ) : canReset ? (
+        <form onSubmit={handleSubmit} className="sign-in-form">
+          <label className="sign-in-field">
+            <span className="sr-only">New password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="new password"
+              minLength={6}
+              required
+              className="sign-in-input"
+              autoComplete="new-password"
+            />
+          </label>
+          <label className="sign-in-field">
+            <span className="sr-only">Confirm password</span>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="confirm password"
+              minLength={6}
+              required
+              className="sign-in-input"
+              autoComplete="new-password"
+            />
+          </label>
+          <AuthSubmitButton disabled={loading}>
+            {loading ? "Saving..." : "Update password"}
+          </AuthSubmitButton>
+        </form>
+      ) : (
+        <div className="sign-in-form-wrap">
+          <p className="sign-in-message sign-in-message--error">
+            Recovery session not found. Open the reset link from your email again.
+          </p>
+          <a className="sign-in-forgot-btn" href="/auth/sign-in">
+            Back to sign in
+          </a>
+        </div>
+      )}
+      {status ? <p className="sign-in-message sign-in-message--success">{status}</p> : null}
+      {error ? <p className="sign-in-message sign-in-message--error">{error}</p> : null}
+    </AuthLayout>
   );
 }
