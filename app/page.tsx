@@ -5,6 +5,7 @@ import { hasSupabasePublicEnv } from "@/lib/env";
 import { getSupabaseServerAuthClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
+  let userEmail: string | null = null;
   if (hasSupabasePublicEnv()) {
     const supabase = await getSupabaseServerAuthClient();
     const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
@@ -12,7 +13,8 @@ export default async function HomePage() {
     if (!data.user && !demoUserId) {
       redirect("/auth/sign-in");
     }
+    userEmail = data.user?.email ?? null;
   }
 
-  return <NotesApp />;
+  return <NotesApp userEmail={userEmail} />;
 }

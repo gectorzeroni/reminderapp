@@ -1,9 +1,11 @@
 "use client";
 
-import * as motion from "motion/react-client";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { AuthLayout } from "@/components/auth-layout";
+import { AuthSubmitButton } from "@/components/auth-submit-button";
 
 type AuthMethod = "magic" | "password";
 type PasswordMode = "signin" | "signup";
@@ -133,141 +135,115 @@ export function SignInClient() {
     }
   }
 
+  function changeMode(method: AuthMethod, mode: PasswordMode = "signin") {
+    setAuthMethod(method);
+    setPasswordMode(mode);
+    setError(null);
+    setStatus(null);
+    setPassword("");
+    setConfirmPassword("");
+  }
+
+  const magicLink = authMethod === "magic";
+  const signingUp = !magicLink && passwordMode === "signup";
+
   return (
-    <div className="sign-in-form-wrap">
-      <div className="sign-in-method-switch" role="tablist" aria-label="Authentication method">
-        <button
-          type="button"
-          className={`sign-in-method-btn ${authMethod === "magic" ? "is-active" : ""}`}
-          onClick={() => {
-            setAuthMethod("magic");
-            setError(null);
-            setStatus(null);
-          }}
-        >
-          Magic link
-        </button>
-        <button
-          type="button"
-          className={`sign-in-method-btn ${authMethod === "password" ? "is-active" : ""}`}
-          onClick={() => {
-            setAuthMethod("password");
-            setError(null);
-            setStatus(null);
-          }}
-        >
-          Email + password
-        </button>
-      </div>
+    <AuthLayout magicLink={magicLink}>
+      <header className="sign-in-heading-group">
+        <h1 id="sign-in-heading" className="sign-in-heading">
+          {magicLink ? "EMAIL→LINK→LOGIN" : signingUp ? "YOUR USUAL STUFF FOR SIGN UP" : <>ENTER YOUR<br />PASSWORD</>}
+        </h1>
+        {!magicLink && !signingUp ? (
+          <Image className="sign-in-password-robot" src="/auth/password-robot.svg" width={38} height={38} alt="" aria-hidden="true" />
+        ) : null}
+        {magicLink ? (
+          <p className="sign-in-explainer">
+            Enter your email and we&apos;ll send you a secure magic link. Open it on this device to sign in or create your account automatically.
+          </p>
+        ) : null}
+      </header>
 
-      {authMethod === "password" ? (
-        <div className="sign-in-password-mode">
-          <button
-            type="button"
-            className={`sign-in-password-mode-btn ${passwordMode === "signin" ? "is-active" : ""}`}
-            onClick={() => setPasswordMode("signin")}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            className={`sign-in-password-mode-btn ${passwordMode === "signup" ? "is-active" : ""}`}
-            onClick={() => setPasswordMode("signup")}
-          >
-            Sign up
-          </button>
-        </div>
-      ) : null}
-
-      {params.get("error") ? (
-        <p className="sign-in-message sign-in-message--error">
-          Auth error: {params.get("error")}
-        </p>
-      ) : null}
-      <form onSubmit={handleSubmit} className="sign-in-form">
-        <label className="sign-in-field">
-          <span className="sr-only">Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="youremail@example.com"
-            required
-            className="sign-in-input"
-          />
-        </label>
-        {authMethod === "password" ? (
-          <>
+      <div className="sign-in-form-wrap">
+        {params.get("error") ? <p className="sign-in-message sign-in-message--error" role="alert">Auth error: {params.get("error")}</p> : null}
+        <form onSubmit={handleSubmit} className="sign-in-form" aria-label={signingUp ? "Sign up" : "Log in"}>
+          <div className="sign-in-fields">
             <label className="sign-in-field">
-              <span className="sr-only">Password</span>
+              <span className="sr-only">Email</span>
               <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="password"
+                type="email"
+                name="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="email"
                 required
-                minLength={6}
                 className="sign-in-input"
               />
             </label>
-            {passwordMode === "signup" ? (
+            {!magicLink ? (
+              <div className="sign-in-password-field">
+                <label className="sign-in-field">
+                  <span className="sr-only">Password</span>
+                  <input
+                    type="password"
+                    name="password"
+                    autoComplete={signingUp ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="password"
+                    required
+                    minLength={6}
+                    className="sign-in-input"
+                  />
+                </label>
+                {!signingUp ? (
+                  <button type="button" className="sign-in-forgot-btn" onClick={() => void handleForgotPassword()} disabled={submitting}>Forgot password?</button>
+                ) : null}
+              </div>
+            ) : null}
+            {signingUp ? (
               <label className="sign-in-field">
                 <span className="sr-only">Confirm password</span>
                 <input
                   type="password"
+                  name="confirm-password"
+                  autoComplete="new-password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="confirm password"
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder="password again"
                   required
                   minLength={6}
                   className="sign-in-input"
                 />
               </label>
             ) : null}
-          </>
-        ) : null}
-        <motion.button
-          type="submit"
-          disabled={submitting}
-          whileHover={submitting ? undefined : { scale: 1.04 }}
-          whileTap={submitting ? undefined : { scale: 0.96 }}
-          className="btn primary sign-in-submit-btn"
-        >
-          {submitting
-            ? "Working..."
-            : authMethod === "magic"
-              ? "Send me the link"
-              : passwordMode === "signup"
-                ? "Create account"
-                : "Sign in"}
-        </motion.button>
-        {authMethod === "password" && passwordMode === "signin" ? (
-          <button
-            type="button"
-            className="sign-in-forgot-btn"
-            onClick={() => void handleForgotPassword()}
-            disabled={submitting}
-          >
-            Forgot password?
+          </div>
+          <div className="sign-in-actions">
+            <AuthSubmitButton disabled={submitting} aria-busy={submitting}>
+              {submitting ? "Working…" : signingUp ? "sign up" : "log in"}
+            </AuthSubmitButton>
+            {signingUp ? (
+              <button type="button" className="sign-in-button" disabled={submitting} onClick={() => changeMode("password")}>log in</button>
+            ) : (
+              <>
+                <button type="button" className="sign-in-button" disabled={submitting} onClick={() => changeMode(magicLink ? "password" : "magic")}>
+                  {magicLink ? "log in with password" : "use magic link"}
+                </button>
+                <button type="button" className="sign-in-button" disabled={submitting} onClick={() => changeMode("password", "signup")}>sign up</button>
+              </>
+            )}
+          </div>
+        </form>
+        {status ? <p className="sign-in-message sign-in-message--success" role="status">{status}</p> : null}
+        {error ? <p className="sign-in-message sign-in-message--error" role="alert">{error}</p> : null}
+        {canUseLocalDemo && params.get("demo") === "1" ? (
+          <button type="button" disabled={demoLoading || submitting} onClick={() => void handleDemoLogin()} className="sign-in-button">
+            {demoLoading ? "Opening demo…" : "Continue as demo (localhost only)"}
           </button>
         ) : null}
-      </form>
-
-      {canUseLocalDemo ? (
-        <motion.button
-          type="button"
-          disabled={demoLoading}
-          whileHover={demoLoading ? undefined : { scale: 1.04 }}
-          whileTap={demoLoading ? undefined : { scale: 0.96 }}
-          onClick={() => void handleDemoLogin()}
-          className="btn sign-in-demo-btn"
-        >
-          {demoLoading ? "Opening demo..." : "Continue as demo (localhost only)"}
-        </motion.button>
-      ) : null}
-
-      {status ? <p className="sign-in-message sign-in-message--success">{status}</p> : null}
-      {error ? <p className="sign-in-message sign-in-message--error">{error}</p> : null}
-    </div>
+      </div>
+    </AuthLayout>
   );
 }
